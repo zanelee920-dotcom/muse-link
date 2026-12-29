@@ -1,0 +1,6 @@
+{
+  "port": 8787,
+  "host": "0.0.0.0",
+  "token": "ml_replace_with_your_own_random_token",
+  "allowOnlyTailscaleAndLoopback": true
+}

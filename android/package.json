@@ -1,0 +1,20 @@
+{
+  "name": "muse-link-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muse Link Android client (Capacitor 6, compatible with JDK 17)",
+  "scripts": {
+    "sync:web": "node scripts/sync-web.js",
+    "cap:add": "node scripts/sync-web.js && npx cap add android",
+    "cap:sync": "node scripts/sync-web.js && npx cap sync android",
+    "build:debug": "node scripts/sync-web.js && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "check": "node --check scripts/sync-web.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

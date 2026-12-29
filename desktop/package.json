@@ -1,0 +1,43 @@
+{
+  "name": "muse-link-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Muse Link Windows desktop client (Electron)",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync-web.js",
+    "start": "node scripts/sync-web.js && electron .",
+    "dist:portable": "node scripts/sync-web.js && electron-builder --win portable",
+    "dist:dir": "node scripts/sync-web.js && electron-builder --win dir",
+    "check": "node --check main.js && node --check preload.js && node --check scripts/sync-web.js"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.muselink.desktop",
+    "productName": "Muse Link",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "MuseLink-Portable-${version}.${ext}"
+    }
+  }
+}

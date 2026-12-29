@@ -1,0 +1,13 @@
+{
+	"appId": "com.muselink.app",
+	"appName": "Muse Link",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "http",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true,
+		"backgroundColor": "#090b10"
+	}
+}

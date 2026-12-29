@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c10" />
+  <meta name="color-scheme" content="dark" />
+  <title>Muse Link · Tailscale 中继对话</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile backdrop for drawers -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar-left" id="sidebarLeft" aria-label="会话与设备列表">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5b8def"/>
+                <stop offset="55%" stop-color="#7c6cf6"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <path d="M16 3L19.1 12.9L29 16L19.1 19.1L16 29L12.9 19.1L3 16L12.9 12.9L16 3Z" fill="url(#brandGrad)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Muse Link</div>
+          <div class="brand-sub mono">tailscale relay · v1.0</div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeLeftBtn" title="收起侧栏" aria-label="收起侧栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn-subtle-full" id="refreshHistoryBtn" title="同步历史消息">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>同步历史</span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-section">
+          <div class="nav-label">会话</div>
+          <button class="session-item active" type="button">
+            <span class="session-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="session-meta">
+              <span class="session-title-row">
+                <span class="session-title">Muse 云电脑</span>
+                <span class="session-count mono" id="sidebarMsgCount">0</span>
+              </span>
+              <span class="session-preview" id="sidebarLastPreview">等待连接中继服务...</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label">节点与链路</div>
+          <div class="device-list">
+            <div class="device-item">
+              <span class="status-dot" id="devRelayDot"></span>
+              <div class="device-info">
+                <div class="device-name">本机中继 (Relay)</div>
+                <div class="device-sub mono" id="devRelayAddr">localhost:8787</div>
+              </div>
+            </div>
+            <div class="device-item">
+              <span class="status-dot" id="devMuseDot"></span>
+              <div class="device-info">
+                <div class="device-name">Muse 云电脑</div>
+                <div class="device-sub mono" id="devMuseSub">等待心跳</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label-row">
+            <span class="nav-label">在线客户端</span>
+            <span class="badge-mini mono" id="wsClientsCount">0</span>
+          </div>
+          <div class="device-list" id="wsClientsList">
+            <div class="empty-mini">暂无已连接客户端</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="security-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="mono">100.64.0.0/10</span>
+        </div>
+        <button class="icon-btn" id="openSettingsSidebarBtn" title="连接与 Token 设置" aria-label="连接与 Token 设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Center Workspace -->
+    <main class="main-stage">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="toggleLeftBtn" title="切换左侧栏" aria-label="切换左侧栏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+          <div class="topbar-title-group">
+            <div class="topbar-title">Muse 云电脑</div>
+            <span class="chip-mono mono">#main</span>
+            <span class="chip-tailscale mono desktop-only-inline">Tailscale Only</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="relayStatusPill" title="中继连接状态">
+            <span class="status-dot" id="relayStatusDot"></span>
+            <span id="relayStatusText">连接中</span>
+          </div>
+          <div class="status-pill" id="museStatusPill" title="Muse 云电脑心跳状态">
+            <span class="status-dot" id="museStatusDot"></span>
+            <span id="museStatusText">Muse 等待心跳</span>
+          </div>
+          <button class="icon-btn" id="openSettingsTopBtn" title="设置" aria-label="设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" id="toggleRightBtn" title="切换 Agent 状态面板" aria-label="切换 Agent 状态面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Auth / Connection Notice Banner -->
+      <div class="alert-banner hidden" id="authBanner">
+        <div class="alert-banner-text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="authBannerText">请先配置中继服务的 Bearer Token（见 server/config.json）</span>
+        </div>
+        <button class="btn-banner" id="bannerSettingsBtn" type="button">配置连接</button>
+      </div>
+
+      <!-- Messages Viewport -->
+      <section class="messages-viewport" id="messagesViewport" aria-label="消息列表">
+        <div class="messages-inner" id="messagesInner">
+          <!-- Empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="hero-orb" aria-hidden="true">
+              <div class="hero-orb-ring"></div>
+              <svg viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="heroGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#5b8def"/>
+                    <stop offset="50%" stop-color="#7c6cf6"/>
+                    <stop offset="100%" stop-color="#a855f7"/>
+                  </linearGradient>
+                </defs>
+                <path d="M24 4L28.8 19.2L44 24L28.8 28.8L24 44L19.2 28.8L4 24L19.2 19.2L24 4Z" fill="url(#heroGrad)"/>
+              </svg>
+            </div>
+            <h1>Muse Link</h1>
+            <p class="hero-sub">通过 Tailscale 私网与 Muse 云电脑实时对话。所有消息先经本机中继持久化队列，由 Muse 主动拉取并回传。</p>
+            <div class="quick-prompts">
+              <button class="quick-chip" type="button" data-prompt="你好 Muse，收到这条消息请确认连通性并汇报当前时间。">验证连通性</button>
+              <button class="quick-chip" type="button" data-prompt="请汇报云电脑当前的 CPU、内存和磁盘使用情况。">查看系统状态</button>
+              <button class="quick-chip" type="button" data-prompt="帮我整理今天的任务清单。">整理今日待办</button>
+            </div>
+          </div>
+
+          <div class="message-list" id="messageList"></div>
+        </div>
+
+        <button class="scroll-bottom-btn hidden" id="scrollBottomBtn" title="回到底部" aria-label="回到底部">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </button>
+      </section>
+
+      <!-- Bottom Rounded Composer -->
+      <footer class="composer-wrap">
+        <form class="composer-card" id="composerForm">
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="16000"
+            placeholder="给 Muse 云电脑发消息... (Enter 发送，Shift+Enter 换行)"
+            autocomplete="off"
+          ></textarea>
+          <div class="composer-bottom">
+            <div class="composer-meta">
+              <span class="client-tag mono" id="composerClientTag">web</span>
+              <span class="composer-sep">·</span>
+              <span class="composer-hint" id="composerHint">私网加密通道</span>
+            </div>
+            <div class="composer-actions">
+              <span class="char-count mono" id="charCount">0</span>
+              <button class="send-btn" id="sendBtn" type="submit" title="发送消息" aria-label="发送消息">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5"/>
+                  <path d="M5 12l7-7 7 7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </footer>
+    </main>
+
+    <!-- Right Agent Status Panel -->
+    <aside class="sidebar-right" id="sidebarRight" aria-label="Agent 状态面板">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <span class="pulse-ring" id="agentPulseDot"></span>
+          <span class="panel-title">Agent 状态</span>
+        </div>
+        <button class="icon-btn mobile-only" id="closeRightBtn" title="收起面板" aria-label="收起面板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Muse Cloud Status Card -->
+        <section class="status-card">
+          <div class="card-head">
+            <span class="card-title">Muse 云电脑</span>
+            <span class="state-badge offline" id="panelMuseBadge">等待心跳</span>
+          </div>
+          <div class="kv-grid">
+            <span class="kv-key">最近心跳</span>
+            <span class="kv-val mono" id="panelMuseLastSeen">—</span>
+            <span class="kv-key">最后动作</span>
+            <span class="kv-val mono" id="panelMuseEndpoint">—</span>
+            <span class="kv-key">拉取 / 回复</span>
+            <span class="kv-val mono" id="panelMuseStats">0 / 0</span>
+            <span class="kv-key">来源地址</span>
+            <span class="kv-val mono" id="panelMuseIp">—</span>
+          </div>
+        </section>
+
+        <!-- Relay Status Card -->
+        <section class="status-card">
+          <div class="card-head">
+            <span class="card-title">中继与队列</span>
+            <span class="state-badge offline" id="panelRelayBadge">离线</span>
+          </div>
+          <div class="kv-grid">
+            <span class="kv-key">中继地址</span>
+            <span class="kv-val mono truncate" id="panelRelayUrl">—</span>
+            <span class="kv-key">实时通道</span>
+            <span class="kv-val mono" id="panelWsState">断开</span>
+            <span class="kv-key">延迟</span>
+            <span class="kv-val mono" id="panelLatency">—</span>
+            <span class="kv-key">待拉取队列</span>
+            <span class="kv-val mono" id="panelPendingCount">0</span>
+            <span class="kv-key">持久化消息</span>
+            <span class="kv-val mono" id="panelTotalMessages">0</span>
+          </div>
+        </section>
+
+        <!-- Security Card -->
+        <section class="status-card">
+          <div class="card-head">
+            <span class="card-title">私网安全</span>
+            <span class="state-badge secure mono" id="panelSecurityBadge">Tailscale</span>
+          </div>
+          <div class="kv-grid">
+            <span class="kv-key">访问网段</span>
+            <span class="kv-val mono">100.64.0.0/10</span>
+            <span class="kv-key">Bearer 鉴权</span>
+            <span class="kv-val mono" id="panelAuthState">未配置</span>
+            <span class="kv-key">连接方向</span>
+            <span class="kv-val">Muse 主动连入</span>
+          </div>
+        </section>
+
+        <!-- Quick API Reference Card -->
+        <section class="status-card">
+          <div class="card-head">
+            <span class="card-title">Muse 对接示例</span>
+            <button class="link-btn mono" id="copyInboxCurlBtn" type="button">复制</button>
+          </div>
+          <pre class="code-snippet mono" id="apiSnippetBox"></pre>
+        </section>
+
+        <!-- Live Event Log -->
+        <section class="status-card">
+          <div class="card-head">
+            <span class="card-title">实时事件流</span>
+            <button class="link-btn mono" id="clearLogBtn" type="button">清空</button>
+          </div>
+          <div class="event-log mono" id="eventLog"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">连接与鉴权设置</h2>
+          <p class="modal-sub">配置 Tailscale 中继地址与 Bearer Token</p>
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="form-field">
+          <label for="inputServerUrl">中继服务地址</label>
+          <input id="inputServerUrl" type="url" class="mono" placeholder="http://relay-host:8787" required />
+          <div class="field-hint">桌面端与手机端默认连接 <code class="mono">http://relay-host:8787</code>（需开启 Tailscale）。本机调试可填 <code class="mono">http://localhost:8787</code>。</div>
+        </div>
+
+        <div class="form-field">
+          <label for="inputToken">Bearer Token</label>
+          <div class="input-with-btn">
+            <input id="inputToken" type="password" class="mono" placeholder="粘贴 server/config.json 中的 token" autocomplete="off" />
+            <button type="button" class="btn-inline mono" id="toggleTokenVisBtn">显示</button>
+          </div>
+          <div class="field-hint">首次启动中继服务会自动生成随机 token，保存在 <code class="mono">server/config.json</code>。</div>
+        </div>
+
+        <div class="form-field">
+          <label for="inputClientTag">当前设备标识</label>
+          <input id="inputClientTag" type="text" class="mono" placeholder="web / desktop / android" maxlength="64" />
+        </div>
+
+        <div class="test-result hidden" id="testResultBox"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="testConnBtn">测试连接</button>
+          <button type="submit" class="btn-primary">保存并重连</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
