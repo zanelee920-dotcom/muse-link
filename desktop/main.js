@@ -50,7 +50,7 @@ function createWindow() {
     height: 820,
     minWidth: 780,
     minHeight: 540,
-    title: 'Muse Link',
+    title: 'Muse Tailchat',
     backgroundColor: '#090b10',
     autoHideMenuBar: true,
     webPreferences: {

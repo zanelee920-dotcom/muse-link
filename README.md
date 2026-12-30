@@ -1,4 +1,4 @@
-# Muse Link
+# Muse Tailchat
 
 通过 Tailscale 私网与你的 Muse 云电脑实时对话的自托管小工具。
 

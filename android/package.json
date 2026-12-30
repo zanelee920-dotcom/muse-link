@@ -1,8 +1,8 @@
 {
-  "name": "muse-link-android",
+  "name": "muse-tailchat-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Muse Link Android client (Capacitor 6, compatible with JDK 17)",
+  "description": "Muse Tailchat Android client (Capacitor 6, compatible with JDK 17)",
   "scripts": {
     "sync:web": "node scripts/sync-web.js",
     "cap:add": "node scripts/sync-web.js && npx cap add android",

@@ -1,6 +1,6 @@
 {
   "appId": "com.muselink.app",
-  "appName": "Muse Link",
+  "appName": "Muse Tailchat",
   "webDir": "www",
   "server": {
     "androidScheme": "http",

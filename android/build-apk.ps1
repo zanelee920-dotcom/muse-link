@@ -1,4 +1,4 @@
-﻿# Muse Link - Android Debug APK 一键构建脚本
+﻿# Muse Tailchat - Android Debug APK 一键构建脚本
 # 要求：JDK 17 + Android SDK（ANDROID_HOME / ANDROID_SDK_ROOT）
 
 $ErrorActionPreference = "Stop"
@@ -74,7 +74,7 @@ try {
     $apkSrc = "android\app\build\outputs\apk\debug\app-debug.apk"
     if (Test-Path $apkSrc) {
         New-Item -ItemType Directory -Force $DistDir | Out-Null
-        $apkDst = Join-Path $DistDir "muse-link-debug.apk"
+        $apkDst = Join-Path $DistDir "muse-tailchat-debug.apk"
         Copy-Item $apkSrc $apkDst -Force
         Write-Host "[成功] Debug APK 已输出至: $apkDst" -ForegroundColor Green
     } else {

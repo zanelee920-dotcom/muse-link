@@ -310,7 +310,7 @@ function getPublicStatus() {
   const muse = getMuseSnapshot();
   return {
     ok: true,
-    service: 'muse-link-relay',
+    service: 'muse-tailchat-relay',
     version: VERSION,
     time: new Date().toISOString(),
     uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
@@ -450,7 +450,7 @@ const server = http.createServer(async (req, res) => {
     const muse = getMuseSnapshot();
     return sendJson(req, res, 200, {
       ok: true,
-      service: 'muse-link-relay',
+      service: 'muse-tailchat-relay',
       version: VERSION,
       time: new Date().toISOString(),
       uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
@@ -798,7 +798,7 @@ server.on('error', (err) => {
 server.listen(config.port, config.host, () => {
   const tsAddrs = getTailscaleAddresses();
   console.log('====================================================');
-  console.log(`  Muse Link Relay Server v${VERSION}`);
+  console.log(`  Muse Tailchat Relay Server v${VERSION}`);
   console.log('====================================================');
   console.log(`  本机访问 : http://localhost:${config.port}`);
   console.log(`  主机名   : http://${os.hostname()}:${config.port}`);

@@ -1,7 +1,7 @@
-﻿# Muse Link - Windows 防火墙配置脚本（仅允许 Tailscale 私网 100.64.0.0/10 访问 TCP 8787）
+﻿# Muse Tailchat - Windows 防火墙配置脚本（仅允许 Tailscale 私网 100.64.0.0/10 访问 TCP 8787）
 # 注意：需要以管理员身份运行 PowerShell。本脚本不会改动 Tailscale 任何配置。
 
-$RuleName = "Muse Link Relay (Tailscale 100.64.0.0/10 Only)"
+$RuleName = "Muse Tailchat Relay (Tailscale 100.64.0.0/10 Only)"
 $Port = 8787
 
 Write-Host "准备添加 Windows 入站防火墙规则：" -ForegroundColor Cyan

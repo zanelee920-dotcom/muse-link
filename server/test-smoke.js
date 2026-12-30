@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Muse Link Relay Server - 验收测试脚本
+ * Muse Tailchat Relay Server - 验收测试脚本
  * 覆盖：
  *  1. GET /api/health
  *  2. 鉴权拦截 (401 without token)

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Muse Link Relay Server
+title Muse Tailchat Relay Server
 cd /d "%~dp0server"
 node index.js
 pause

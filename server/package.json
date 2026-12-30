@@ -1,8 +1,8 @@
 {
-  "name": "muse-link-server",
+  "name": "muse-tailchat-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Zero-dependency Tailscale relay server for Muse Link",
+  "description": "Zero-dependency Tailscale relay server for Muse Tailchat",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

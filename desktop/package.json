@@ -1,8 +1,8 @@
 {
-  "name": "muse-link-desktop",
+  "name": "muse-tailchat-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "Muse Link Windows desktop client (Electron)",
+  "description": "Muse Tailchat Windows desktop client (Electron)",
   "main": "main.js",
   "scripts": {
     "sync": "node scripts/sync-web.js",
@@ -17,7 +17,7 @@
   },
   "build": {
     "appId": "com.muselink.desktop",
-    "productName": "Muse Link",
+    "productName": "Muse Tailchat",
     "directories": {
       "output": "../dist"
     },
@@ -37,7 +37,7 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "MuseLink-Portable-${version}.${ext}"
+      "artifactName": "MuseTailchat-Portable-${version}.${ext}"
     }
   }
 }

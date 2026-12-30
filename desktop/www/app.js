@@ -1032,7 +1032,7 @@
 
   // --- Boot ---
   async function init() {
-    addLog(`Muse Link 客户端启动 (${state.clientTag})`, 'info');
+    addLog(`Muse Tailchat 客户端启动 (${state.clientTag})`, 'info');
     await loadSettings();
     updateSendButtonState();
     renderStatus();
